@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>旅游规划问卷</title>
+<style>
+  :root{
+    --bg:#ffffff; --fg:#1f2937; --muted:#6b7280; --line:#e5e7eb;
+    --brand:#2563eb; --brand-bg:#eff6ff; --warn:#dc2626; --ok:#16a34a;
+    --chip:#f3f4f6; --chip-on:#dbeafe;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:rgba(0,0,0,.45);color:var(--fg);line-height:1.6;font-size:15px}
+  /* 问卷整体为「自动弹出的对话框」：页面加载即显示，无需手动打开 */
+  .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:90;padding:16px}
+  .modal.show{display:flex}
+  .qbox{background:#fff;border-radius:14px;width:92%;max-width:860px;max-height:94vh;overflow:auto;
+    padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.3);text-align:left}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 14px;background:#fff;
+    box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .card h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .req{color:var(--warn);font-size:12px;font-weight:600}
+  .opt{color:var(--muted);font-size:12px}
+  label.fld{display:block;margin:10px 0 4px;font-weight:600;font-size:14px}
+  input[type=text],input[type=date],input[type=number],textarea,select{
+    width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;
+    font-size:15px;background:#fff;color:var(--fg);font-family:inherit}
+  textarea{resize:vertical;min-height:46px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row > div{flex:1;min-width:120px}
+  .grp{margin:8px 0}
+  .grp > .lab{font-weight:600;font-size:14px;margin-bottom:4px}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opt-item{display:flex;align-items:center;gap:6px;background:var(--chip);
+    padding:7px 11px;border-radius:999px;border:1px solid transparent;cursor:pointer;font-size:14px}
+  .opt-item input{margin:0;accent-color:var(--brand)}
+  .opt-item.on{background:var(--chip-on);border-color:#bfdbfe}
+  /* 偏好：保留原始 8 大类分组，组内两列 */
+  .pref-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+  .section-title{grid-column:1/-1;font-size:13px;color:var(--muted);margin:12px 0 2px;font-weight:700;
+    border-left:3px solid var(--brand);padding-left:8px}
+  .pref{display:flex;align-items:flex-start;gap:7px;font-size:13px;padding:4px 0}
+  .pref input{margin-top:3px;accent-color:var(--brand)}
+  button.export{width:100%;padding:13px;border:0;border-radius:10px;background:var(--brand);
+    color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:6px}
+  button.export:active{opacity:.9}
+  .out{margin-top:12px}
+  .out textarea{width:100%;min-height:120px;background:var(--brand-bg);border:1px solid #bfdbfe;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  .tip{font-size:12px;color:var(--muted);margin-top:6px}
+  /* 导出成功弹窗（叠在问卷对话框之上） */
+  .modal.alert{z-index:99;background:rgba(0,0,0,.55)}
+  .modal-box{background:#fff;border-radius:14px;padding:24px 22px;width:100%;max-width:320px;text-align:center;
+    box-shadow:0 12px 40px rgba(0,0,0,.25)}
+  .modal-ico{width:46px;height:46px;border-radius:50%;background:var(--ok);color:#fff;font-size:26px;
+    line-height:46px;margin:0 auto 12px}
+  .modal-txt{font-size:15px;margin-bottom:18px;color:var(--fg)}
+  .modal-ok{padding:10px 24px;border:0;border-radius:8px;background:var(--brand);color:#fff;
+    font-size:15px;font-weight:600;cursor:pointer}
+  @media(max-width:768px){.pref-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- 问卷对话框：页面加载即自动弹出（show） -->
+<div class="modal qmodal show" id="qmodal">
+  <div class="qbox">
+    <h1>旅游规划问卷</h1>
+    <p class="sub">填写后点底部「导出我的答案」复制文本，粘贴回对话即可。带 <span class="req">*</span> 为必填，需主动填写（行程类型/目的地/出发地已按你的请求预填，出发/返回日期与人数请自行填写）。</p>
+
+    <!-- A. 基本信息（必填，需用户主动填写） -->
+    <div class="card">
+      <h2>A. 基本信息 <span class="req">*必填</span></h2>
+
+      <label class="fld">行程类型</label>
+      <select id="trip_type">
+        <option value="自驾" selected>自驾</option>
+        <option value="公共交通">公共交通</option>
+      </select>
+
+      <label class="fld">目的地 <span class="req">*</span></label>
+      <input type="text" id="destination" value="" placeholder="请填写目的地，如 丽江" />
+
+      <label class="fld">出发地 <span class="req">*</span></label>
+      <input type="text" id="origin" value="" placeholder="请填写出发地，如 上海" />
+
+      <div class="row">
+        <div>
+          <label class="fld">出发日期 <span class="req">*</span></label>
+          <input type="date" id="dep_date" />
+        </div>
+        <div>
+          <label class="fld">返回日期 <span class="req">*</span></label>
+          <input type="date" id="ret_date" />
+        </div>
+      </div>
+      <p class="tip">天数 = 返回日 − 出发日 + 1，自动统计，无需填写。</p>
+
+      <div class="row">
+        <div>
+          <label class="fld">总人数 <span class="req">*</span></label>
+          <input type="number" id="pax_total" min="1" value="" placeholder="如 3" />
+        </div>
+        <div>
+          <label class="fld">其中老人</label>
+          <input type="number" id="pax_old" min="0" value="" placeholder="如 1" />
+        </div>
+        <div>
+          <label class="fld">其中小孩</label>
+          <input type="number" id="pax_child" min="0" value="" placeholder="如 1" />
+        </div>
+      </div>
+    </div>
+
+    <!-- B. 硬性要求（可选） -->
+    <div class="card">
+      <h2>B. 硬性要求 <span class="opt">可选，跳过按默认项</span></h2>
+      <p class="tip">默认项：预算不限 / 必去经典环线 / 排除无 / 健康无 / 用车自带车 / 单日≤6h。选「自填」可写自己的要求。</p>
+
+      <div class="grp">
+        <div class="lab">总预算上限</div>
+        <div class="opts" data-name="budget">
+          <label class="opt-item on"><input type="radio" name="budget" value="不限" checked />不限</label>
+          <label class="opt-item"><input type="radio" name="budget" value="__custom__" />自填</label>
+        </div>
+        <input type="text" id="budget_custom" placeholder="如 18000/全程 或 6000/人" style="display:none;margin-top:6px" />
+      </div>
+
+      <div class="grp">
+        <div class="lab">必去城市 / 景点</div>
+        <div class="opts" data-name="must">
+          <label class="opt-item on"><input type="radio" name="must" value="经典环线" checked />经典环线</label>
+          <label class="opt-item"><input type="radio" name="must" value="__custom__" />自填</label>
+        </div>
+        <textarea id="must_custom" placeholder="如 荔波小七孔,西江千户苗寨,黄果树,梵净山" style="display:none;margin-top:6px"></textarea>
+      </div>
+
+      <div class="grp">
+        <div class="lab">排除项</div>
+        <div class="opts" data-name="exclude">
+          <label class="opt-item on"><input type="radio" name="exclude" value="无" checked />无</label>
+          <label class="opt-item"><input type="radio" name="exclude" value="__custom__" />自填</label>
+        </div>
+        <input type="text" id="exclude_custom" placeholder="如 不去购物店 / 不爬山" style="display:none;margin-top:6px" />
+      </div>
+
+      <div class="grp">
+        <div class="lab">健康 / 体力</div>
+        <div class="opts" data-name="health">
+          <label class="opt-item on"><input type="radio" name="health" value="无" checked />无</label>
+          <label class="opt-item"><input type="radio" name="health" value="__custom__" />自填</label>
+        </div>
+        <input type="text" id="health_custom" placeholder="如 11岁孩子 / 不能久坐 / 需午休" style="display:none;margin-top:6px" />
+      </div>
+
+      <div class="grp">
+        <div class="lab">用车来源（仅自驾）</div>
+        <div class="opts" data-name="car">
+          <label class="opt-item on"><input type="radio" name="car" value="自带车往返" checked />自带车往返</label>
+          <label class="opt-item"><input type="radio" name="car" value="落地租车" />落地租车</label>
+        </div>
+      </div>
+
+      <div class="grp">
+        <div class="lab">车型（仅自驾）</div>
+        <div class="opts" data-name="vtype">
+          <label class="opt-item on"><input type="radio" name="vtype" value="燃油" checked />燃油</label>
+          <label class="opt-item"><input type="radio" name="vtype" value="混动" />混动</label>
+          <label class="opt-item"><input type="radio" name="vtype" value="纯电" />纯电</label>
+        </div>
+      </div>
+
+      <div class="grp">
+        <div class="lab">单日最大车程（仅自驾）</div>
+        <div class="opts" data-name="drive">
+          <label class="opt-item"><input type="radio" name="drive" value="≤5h" />≤5h</label>
+          <label class="opt-item on"><input type="radio" name="drive" value="≤6h" checked />≤6h</label>
+          <label class="opt-item"><input type="radio" name="drive" value="不限" />不限</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- C. 旅行偏好（可选，保留原始 8 大类分组） -->
+    <div class="card">
+      <h2>C. 旅行偏好 <span class="opt">可选，跳过按默认：1,9,11,15,16,19,29,31,32,33,39</span></h2>
+      <p class="tip">默认已勾选：1 飞机、9 当地出行无所谓、11 舒适酒店、15 市中心/交通枢纽、16 景区附近/风景好、19 必吃当地特色、29 劳逸结合、31 自然风光、32 历史人文、33 网红打卡/拍照出片、39 经济实惠。按下方分类勾选即可，可增减。</p>
+      <div class="pref-grid" id="pref_grid"></div>
+    </div>
+
+    <button class="export" onclick="exportAnswer()">导出我的答案（复制）</button>
+    <div class="out">
+      <textarea id="out" readonly placeholder="导出结果将显示在这里，点上方按钮会自动复制，也可手动选择复制。"></textarea>
+      <p class="tip">若自动复制失败，请手动选择上方文本复制，粘贴回对话窗口发给助手即可。</p>
+    </div>
+  </div>
+</div>
+
+<!-- 导出成功弹窗（叠在问卷之上） -->
+<div class="modal alert" id="modal">
+  <div class="modal-box">
+    <div class="modal-ico">✓</div>
+    <div class="modal-txt">已复制到剪贴板，请粘贴回对话窗口。</div>
+    <button class="modal-ok" onclick="closeModal()">知道了</button>
+  </div>
+</div>
+
+<script>
+// ---- 偏好清单（1-42，逐字，不可增删改） ----
+const PREFS = [
+  [1,"飞机（经济/商务）"],[2,"高铁/火车"],[3,"自驾"],[4,"无所谓"],
+  [5,"租车自驾"],[6,"包车配司机"],[7,"打车"],[8,"公交/地铁"],[9,"无所谓"],
+  [10,"豪华酒店"],[11,"舒适酒店"],[12,"经济型酒店"],[13,"特色民宿"],[14,"无所谓"],
+  [15,"市中心/交通枢纽"],[16,"景区附近/风景好"],[17,"安静居民区"],[18,"无所谓"],
+  [19,"必吃当地特色"],[20,"中餐为主"],[21,"西餐/异国料理"],[22,"高档餐厅"],
+  [23,"网红店/人气排队店"],[24,"路边摊/夜市小吃"],[25,"有忌口或过敏源"],[26,"无所谓"],
+  [27,"早起暴走打卡"],[28,"睡到自然醒"],[29,"劳逸结合"],[30,"无所谓"],
+  [31,"自然风光"],[32,"历史人文"],[33,"网红打卡/拍照出片"],[34,"户外探险"],
+  [35,"亲子乐园/动物园"],[36,"购物/逛街"],[37,"夜生活"],[38,"无所谓"],
+  [39,"经济实惠"],[40,"舒适享受"],[41,"不差钱"],[42,"无所谓"]
+];
+const PREF_TXT = Object.fromEntries(PREFS);
+// 原始 8 大类分组（方便用户按类勾选）
+const CATS = [
+  ["往返大交通",[1,2,3,4]],
+  ["当地出行",[5,6,7,8,9]],
+  ["住宿类型",[10,11,12,13,14]],
+  ["住宿位置",[15,16,17,18]],
+  ["餐饮偏好",[19,20,21,22,23,24,25,26]],
+  ["行程节奏",[27,28,29,30]],
+  ["体验偏好",[31,32,33,34,35,36,37,38]],
+  ["预算水平",[39,40,41,42]]
+];
+const DEFAULT_PREFS = [1,9,11,15,16,19,29,31,32,33,39];
+
+// 渲染偏好：按 8 大类分组
+(function(){
+  const grid = document.getElementById('pref_grid');
+  CATS.forEach(([cat,nums])=>{
+    const title = document.createElement('div');
+    title.className='section-title'; title.textContent=cat;
+    grid.appendChild(title);
+    nums.forEach(n=>{
+      const lab = document.createElement('label');
+      lab.className='pref';
+      const cb = document.createElement('input');
+      cb.type='checkbox'; cb.id='pref_'+n; cb.value=n;
+      if(DEFAULT_PREFS.includes(n)) cb.checked=true;
+      lab.appendChild(cb);
+      lab.appendChild(document.createTextNode(n+'. '+PREF_TXT[n]));
+      grid.appendChild(lab);
+    });
+  });
+})();
+
+// 单选胶囊：选中高亮 + 联动自填框
+document.querySelectorAll('.opts').forEach(box=>{
+  const name = box.getAttribute('data-name');
+  box.querySelectorAll('input[type=radio]').forEach(r=>{
+    r.addEventListener('change',()=>{
+      box.querySelectorAll('.opt-item').forEach(it=>it.classList.remove('on'));
+      r.closest('.opt-item').classList.add('on');
+      const custom = document.getElementById(name+'_custom');
+      if(custom) custom.style.display = (r.value==='__custom__') ? 'block' : 'none';
+    });
+  });
+});
+
+// 必填项不预填默认：出发/返回日期与人数由用户主动填写
+
+function val(name){
+  const r = document.querySelector('input[name="'+name+'"]:checked');
+  if(!r) return '';
+  if(r.value==='__custom__'){
+    const c = document.getElementById(name+'_custom');
+    return c ? c.value.trim() : '';
+  }
+  return r.value;
+}
+
+function showModal(text){
+  const m = document.getElementById('modal');
+  m.querySelector('.modal-txt').textContent = text;
+  m.classList.add('show');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('show'); }
+
+// 稳健复制：覆盖沙箱预览面板（无安全上下文 / 无剪贴板权限）下 navigator.clipboard 被拦截的场景
+function selectOut(){ const ta=document.getElementById('out'); ta.removeAttribute('readonly'); ta.focus(); ta.select(); ta.setAttribute('readonly',''); }
+function tryExecCopy(){ try{ return document.execCommand('copy'); }catch(e){ return false; } }
+function copyText(text){
+  // 1) 异步剪贴板（需安全上下文 + 权限；artifact 沙箱常被拦截）
+  if(navigator.clipboard && window.isSecureContext){
+    return navigator.clipboard.writeText(text).then(function(){return true;}).catch(function(){return false;});
+  }
+  return Promise.resolve(false);
+}
+
+// 收集并校验答案；校验失败弹出提示并返回 null，否则返回答案对象
+function collectAnswer(){
+  const destination = document.getElementById('destination').value.trim();
+  const origin = document.getElementById('origin').value.trim();
+  const dep = document.getElementById('dep_date').value;
+  const ret = document.getElementById('ret_date').value;
+  const total = document.getElementById('pax_total').value.trim();
+  const old = document.getElementById('pax_old').value.trim()||'0';
+  const child = document.getElementById('pax_child').value.trim()||'0';
+
+  const miss=[];
+  if(!destination) miss.push('目的地');
+  if(!origin) miss.push('出发地');
+  if(!dep) miss.push('出发日期');
+  if(!ret) miss.push('返回日期');
+  if(!total) miss.push('总人数');
+  if(miss.length){ showModal('请先填写：'+miss.join('、')); return null; }
+  if(new Date(ret) < new Date(dep)){ showModal('返回日期不能早于出发日期'); return null; }
+  if(Number(old)+Number(child) > Number(total)){ showModal('老人+小孩 不能多于总人数'); return null; }
+
+  const prefs = PREFS.map(([n])=>n).filter(n=>document.getElementById('pref_'+n).checked);
+
+  return {
+    trip_type: document.getElementById('trip_type').value,
+    destination: destination, origin: origin,
+    dep_date: dep, ret_date: ret,
+    pax_total: total, pax_old: old, pax_child: child,
+    budget: val('budget'), must: val('must'), exclude: val('exclude'),
+    health: val('health'), car: val('car'), vtype: val('vtype'), drive: val('drive'),
+    prefs: prefs
+  };
+}
+
+function exportAnswer(){
+  const d = collectAnswer();
+  if(!d) return;
+  const lines = [
+    'A|类型:'+d.trip_type+'|目的地:'+d.destination+'|出发地:'+d.origin+
+      '|出发:'+d.dep_date+'|返回:'+d.ret_date+'|人数:'+d.pax_total+'|老:'+d.pax_old+'|小:'+d.pax_child,
+    'B|预算:'+d.budget+'|必去:'+d.must+'|排除:'+d.exclude+'|健康:'+d.health+
+      '|用车:'+d.car+'|车型:'+d.vtype+'|车程:'+d.drive,
+    'C|偏好:'+(d.prefs.join(',')||'默认')
+  ];
+  const text = lines.join('\n');
+  document.getElementById('out').value = text;
+
+  copyText(text).then(function(ok){
+    if(ok){ showModal('已复制到剪贴板，请粘贴回对话窗口。'); return; }
+    // 2) execCommand 备用方案（部分沙箱仍允许）
+    selectOut();
+    if(tryExecCopy()){ showModal('已复制到剪贴板，请粘贴回对话窗口。'); return; }
+    // 3) 仍失败：已自动选中文本，提示手动 Ctrl/Cmd+C
+    showModal('已自动选中文本，请按 Ctrl/Cmd+C 复制，再粘贴回对话窗口。');
+  });
+}
+
+
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+# 打包清单 travel-planning-expert v2.1.3
+日期: 2026-10-13
+
+   1234  MANIFEST.txt
+  10320  MARKETPLACE_METADATA.md
+  18941  RELEASE_NOTES.md
+  29377  SKILL.md
+   9407  assets/plan_data.example.json
+  17543  assets/travel_plan_template.html
+  20562  assets/lib/html-to-image.umd.min.js
+   4753  references/attraction_pipeline.md
+  11474  references/data_rules.md
+   6191  references/hotel_price_coefficients.md
+  11057  references/hotel_whitelist.md
+  13381  references/plan_data_schema.md
+   6705  references/preflight_and_key.md
+   4605  references/questionnaire_spec.md
+  14771  references/sections_spec.md
+   7279  references/tc_chengxin_usage.md
+   5255  references/mapgen/minimal_svg_mode.md
+  11318  references/mapgen/pitfalls.md
+  10900  references/mapgen/routes_schema.md
+  46169  scripts/build_plan.py
+  21102  scripts/preflight.py
+  17987  scripts/questionnaire_template.html
+  19158  scripts/verify_plan.py
+   4243  scripts/mapgen/fetch_route.js
+   3213  scripts/mapgen/geocode_verify.js
+   8425  scripts/mapgen/inject_atts.js
+  11959  scripts/mapgen/render_route.js
+  29106  scripts/mapgen/lib/polygon-clipping.umd.min.js
+
+含技能内文件数: 28
+ZIP 压缩后大小: 161993 bytes

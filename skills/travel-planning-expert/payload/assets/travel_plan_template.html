@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>旅游规划 · 版式源</title>
+<style>
+  :root{
+    --brand:#0f7b8a;        /* 主色：青蓝 */
+    --brand-soft:#e6f4f6;
+    --ink:#1f2933;
+    --ink-soft:#52606d;
+    --line:#e4e7eb;
+    --bg:#f7f9fb;
+    --card:#ffffff;
+    --warn:#b45309;
+    --ok:#15803d;
+    --danger:#b91c1c;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.7;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:28px 20px 60px;}
+  header.hero{
+    background:linear-gradient(135deg,var(--brand),#155e75);
+    color:#fff;border-radius:16px;padding:30px 32px;margin-bottom:26px;
+  }
+  header.hero h1{margin:0 0 6px;font-size:26px;letter-spacing:.5px;}
+  header.hero .sub{opacity:.92;font-size:15px;}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;}
+  .meta .chip{
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+    padding:6px 12px;border-radius:999px;font-size:13px;
+  }
+  section{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:22px 24px;margin-bottom:20px;
+  }
+  section h2{
+    margin:0 0 14px;font-size:19px;color:var(--brand);
+    display:flex;align-items:center;gap:8px;
+    border-bottom:2px solid var(--brand-soft);padding-bottom:10px;
+  }
+  section h2 .idx{
+    background:var(--brand);color:#fff;width:26px;height:26px;border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:0 0 auto;
+  }
+  h3{font-size:15px;color:var(--ink);margin:16px 0 6px;}
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0;}
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top;}
+  th{background:var(--brand-soft);color:var(--brand);font-weight:600;}
+  tr:nth-child(even) td{background:#fbfdfe;}
+  .day-block{border-left:3px solid var(--brand);padding:4px 0 4px 16px;margin:14px 0;}
+  .day-block .day-title{font-weight:600;color:var(--brand);margin-bottom:4px;}
+  .day-block .day-km{font-size:13px;color:var(--ink-soft);margin-bottom:6px;}
+  .slot{margin:8px 0;font-size:14px;}
+  .slot b{color:var(--ink-soft);}
+  ul{margin:6px 0;padding-left:20px;}
+  li{margin:4px 0;font-size:14px;}
+  .note{background:#fffbeb;border:1px solid #fde68a;color:var(--warn);
+    padding:10px 14px;border-radius:10px;font-size:14px;margin:10px 0;}
+  .warn-red{color:#dc2626;font-weight:600;}
+  .tip{background:var(--brand-soft);border:1px solid #bfe3e8;color:#0c5460;
+    padding:10px 14px;border-radius:10px;font-size:14px;margin:10px 0;}
+  .price{font-variant-numeric:tabular-nums;color:var(--ink-soft);}
+  .total-row td{font-weight:700;background:#f0fdf4 !important;color:var(--ok);}
+  .over{color:var(--danger);font-weight:700;}
+  .tag{display:inline-block;background:var(--brand-soft);color:var(--brand);
+    border-radius:6px;padding:2px 8px;font-size:12px;margin:2px 4px 2px 0;}
+  /* 事实分级标记 */
+  .mark{display:inline-block;font-size:12px;padding:1px 7px;border-radius:5px;margin-right:5px;vertical-align:1px;}
+  .mark-ok{background:#dcfce7;color:#15803d;}
+  .mark-inf{background:#fef3c7;color:#92400e;}
+  .mark-un{background:#fee2e2;color:#b91c1c;}
+  /* ===== 顶部卡片（N1）=====
+     hero = 主标题 + 副标题 + chips（不再挂 sum-card）；
+     原摘要卡的「出发前必做或须知」移出 hero，单独成卡 .must-card（仍挂 sum-card 以满足校验/导出）。 */
+  .sum-card{margin-bottom:20px;}  /* 仅作校验/导出 hook（挂于 .must-card） */
+  header.hero.sum-card{border:none;padding:30px 32px;}
+  .must-card{margin-bottom:20px;}  /* 原摘要卡区域：出发前必做或须知 */
+  .sum-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px;}
+  .sum-item{text-align:center;background:var(--brand-soft);border-radius:10px;padding:12px 6px;}
+  .sum-num{font-size:20px;font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums;}
+  .sum-num small{font-size:12px;font-weight:400;color:var(--ink-soft);}
+  .sum-label{font-size:12.5px;color:var(--ink-soft);margin-top:2px;}
+  .must-do{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;
+    padding:10px 14px;font-size:14px;color:var(--danger);}
+  .must-do b{color:var(--danger);}
+  /* ===== Day 锚点导航条（N2）===== */
+  .day-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;position:sticky;top:0;
+    background:var(--card);padding:8px 0;z-index:5;border-bottom:1px solid var(--line);}
+  .day-nav a{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--brand-soft);
+    color:var(--brand);text-decoration:none;font-size:13px;font-weight:600;}
+  .day-nav a:hover{background:var(--brand);color:#fff;}
+  /* ===== 预算占比条（N3）===== */
+  .bar{background:#eef2f5;height:8px;border-radius:4px;min-width:60px;overflow:hidden;}
+  .bar i{display:block;height:100%;background:var(--brand);border-radius:4px;}
+  .bar b{display:block;font-size:11.5px;color:var(--ink-soft);font-weight:400;margin-top:2px;}
+  /* 路线图嵌入（R1：限宽居中，不占满全屏） */
+  .map-embed{margin:0 auto 16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;width:100%;}
+  .map-embed .map-cap{font-size:12px;color:var(--ink-soft);padding:7px 12px;border-top:1px solid var(--line);background:#fbfdfe;}
+  .map-svg{display:block;width:100%;height:480px;}
+  .map-embed svg,.map-svg svg{display:block;width:100%;height:480px;margin:0 auto;}
+  /* 事实分级标记（R4 降噪：正文仅显示「未确认」；已核实/推断默认不渲染，图例见参考资料；
+     「白名单」信息由 build_plan.py 并入住宿档次 tag 呈现（C1），不依赖 mark-ok 显示） */
+  .mark{display:inline-block;font-size:12px;padding:1px 7px;border-radius:5px;margin-right:5px;vertical-align:1px;}
+  .mark-ok,.mark-inf{display:none;}
+  .mark-un{background:#fee2e2;color:#b91c1c;}
+  /* 参考资料（R4：默认展开可收起） */
+  .ref-box{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:0 20px;margin-bottom:20px;font-size:13px;color:var(--ink-soft);}
+  .ref-box summary{cursor:pointer;padding:14px 0;font-size:14px;font-weight:600;color:var(--brand);list-style:none;}
+  .ref-box summary::before{content:"▸ ";font-size:12px;}
+  .ref-box[open] summary::before{content:"▾ ";}
+  .ref-box h3{margin:0 0 8px;font-size:14px;color:var(--brand);}
+  .ref-box ol{margin:0;padding-left:22px;}
+  .ref-box li{margin:3px 0;font-size:13px;}
+  .ref-box .ref-inner{padding-bottom:16px;}
+  .action-bar{text-align:center;margin:10px 0 2px;}
+  .wx-btn{display:inline-block;background:var(--brand);color:#fff;border:none;border-radius:10px;
+    padding:11px 22px;font-size:15px;cursor:pointer;font-family:inherit;line-height:1.4;}
+  .wx-btn:hover{background:#155e75;}
+  .wx-btn-ghost{background:#fff;color:var(--brand);border:1px solid var(--brand);}
+  .wx-modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:999;padding:20px;}
+  .wx-modal[hidden]{display:none;}
+  .wx-modal-box{background:#fff;border-radius:14px;width:min(720px,96vw);max-height:86vh;display:flex;flex-direction:column;overflow:hidden;}
+  .wx-modal-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:600;color:var(--brand);}
+  .wx-close{background:none;border:none;font-size:18px;cursor:pointer;color:var(--ink-soft);}
+  .wx-text{width:100%;flex:1;min-height:340px;border:none;padding:16px 18px;
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",monospace;font-size:13px;line-height:1.7;color:var(--ink);resize:none;outline:none;}
+  .wx-modal-foot{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;}
+  footer{text-align:center;color:var(--ink-soft);font-size:12px;margin-top:30px;}
+
+  /* ===== 移动端适配 ===== */
+  @media (max-width:640px){
+    .wrap{padding:16px 12px 40px;}
+    header.hero{padding:20px 18px;border-radius:12px;}
+    header.hero h1{font-size:20px;}
+    header.hero .sub{font-size:14px;}
+    .meta{gap:8px;margin-top:14px;}
+    .meta .chip{font-size:12px;padding:5px 10px;}
+    section{padding:16px 14px;border-radius:12px;margin-bottom:14px;}
+    section h2{font-size:17px;padding-bottom:8px;}
+    h3{font-size:14px;}
+    table{font-size:13px;}
+    th,td{padding:7px 9px;}
+    /* C3（2026-09）：长说明文本自然换行（含连续数字/金额串），占比条允许压缩，
+       减少预算表等 4 列表格在手机端的横向滚动 */
+    td,th{word-break:break-word;overflow-wrap:anywhere;}
+    .day-block{padding-left:12px;}
+    .slot,.note,.tip,li{font-size:13.5px;}
+    .sum-grid{grid-template-columns:repeat(2,1fr);}
+    .sum-item{padding:9px 4px;}
+    .sum-num{font-size:17px;}
+    .day-nav a{padding:3px 10px;font-size:12px;}
+    .bar{min-width:32px;}
+    .bar b{font-size:10.5px;}
+    .wx-btn{width:100%;padding:13px 18px;font-size:16px;}
+    .wx-modal-foot{flex-direction:column;}
+    .wx-modal-foot .wx-btn{width:100%;}
+    .ref-box{padding:14px 15px;}
+  }
+</style>
+</head>
+<body>
+<!-- ============================================================
+     版式来源说明（C2 精简版，2026-09）：
+     本文件仅作为 build_plan.py 的「样式段」与「脚本段」抽取源——
+     页面 body（页头/摘要卡/7 板块/参考资料/路线图内联 SVG）全部由
+     build_plan.py 依 plan_data.json 生成，本文件不再保留任何示例结构。
+     改版式只改上方 CSS 与下方脚本；勿在此文件内添加页面结构。
+     ============================================================ -->
+<script>
+(function(){
+  // 取纯文本：剔除被降噪的 mark-ok / mark-inf 标记（R4），保留 mark-un（未确认）
+  function txt(el){
+    var c=el.cloneNode(true);
+    c.querySelectorAll('.mark-ok,.mark-inf').forEach(function(m){ m.remove(); });
+    return c.textContent.trim().replace(/\s+/g,' ');
+  }
+  // 导出时剔除：二维码 / 预订链接 / 跳转按钮（带 .no-wx 的元素整体跳过）
+  function convEl(el){
+    var res=[], tag=el.tagName;
+    if(el.classList && el.classList.contains('no-wx')) return res;
+    if(el.classList && el.classList.contains('sum-card')){
+      // 合并后 hero 不再挂 sum-card；原摘要卡仅保留「出发前必做或须知」（已移出 hero，单独成卡）
+      var md=el.querySelector('.must-do'); if(md){ res.push('【出发前必做或须知】'); res.push(txt(md)); }
+      res.push(''); return res;
+    }
+    if(tag==='H3'){ res.push('## '+el.textContent.trim()); res.push(''); return res; }
+    if(tag==='UL'||tag==='OL'){
+      el.querySelectorAll(':scope > li').forEach(function(li){
+        if(li.classList && li.classList.contains('no-wx')) return;
+        res.push('· '+txt(li));
+      });
+      res.push(''); return res;
+    }
+    if(tag==='TABLE'){
+      // 跳过「预订」列（含 PC/手机/二维码链接）
+      var skipIdx=-1;
+      var firstTr=el.querySelector('tr');
+      if(firstTr){
+        var i=0;
+        firstTr.querySelectorAll('th,td').forEach(function(c){ if(c.textContent.trim()==='预订') skipIdx=i; i++; });
+      }
+      el.querySelectorAll('tr').forEach(function(tr){
+        var cells=[], j=0;
+        tr.querySelectorAll('th,td').forEach(function(c){
+          if(j!==skipIdx){ cells.push(txt(c)); }
+          j++;
+        });
+        if(cells.length) res.push(cells.join(' | '));
+      });
+      res.push(''); return res;
+    }
+    if(el.classList.contains('day-block')){
+      var dt=el.querySelector('.day-title'); if(dt) res.push('▶ '+txt(dt));
+      var dk=el.querySelector('.day-km'); if(dk) res.push('   '+txt(dk));
+      el.querySelectorAll('.slot').forEach(function(s){ res.push('   '+txt(s)); });
+      el.querySelectorAll('.note').forEach(function(n){ res.push('   ⚠️ '+txt(n)); });
+      res.push(''); return res;
+    }
+    if(el.classList.contains('note')||el.classList.contains('tip')){
+      res.push('> '+txt(el)); res.push(''); return res;
+    }
+    if(el.classList.contains('ref-box')){
+      res.push('【参考资料】');
+      el.querySelectorAll('li').forEach(function(li){ res.push('· '+txt(li)); });
+      res.push(''); return res;
+    }
+    if(tag==='P'){ res.push(txt(el)); res.push(''); return res; }
+    if(tag==='DIV' && el.querySelector('h3,ul,ol,table,.day-block,.tip,.note,.sum-item')){
+      el.querySelectorAll(':scope > *').forEach(function(ch){ res.push.apply(res, convEl(ch)); }); return res;
+    }
+    var t=txt(el);
+    if(t) res.push(t);
+    return res;
+  }
+  function toWx(){
+    var out=[];
+    var h1=document.querySelector('header.hero h1'); if(h1) out.push(h1.textContent.trim());
+    var sub=document.querySelector('header.hero .sub'); if(sub) out.push(sub.textContent.trim());
+    document.querySelectorAll('header.hero .meta .chip').forEach(function(c){ out.push('· '+c.textContent.trim()); });
+    out.push(''); out.push('——————————'); out.push('');
+    var sum=document.querySelector('.sum-card'); if(sum){ out.push.apply(out, convEl(sum)); }
+    document.querySelectorAll('section').forEach(function(sec){
+      var h2=sec.querySelector(':scope > h2');
+      if(h2){ var t=h2.textContent.replace(/^\d+/,'').trim(); out.push('【'+t+'】'); out.push(''); }
+      sec.querySelectorAll(':scope > *').forEach(function(el){
+        if(el.tagName==='H2') return;
+        if(el.classList && el.classList.contains('day-nav')) return;
+        out.push.apply(out, convEl(el));
+      });
+      out.push(''); out.push('——————————'); out.push('');
+    });
+    var ref=document.querySelector('.ref-box'); if(ref){ out.push.apply(out, convEl(ref)); }
+    return out.join('\n');
+  }
+  var modal=document.getElementById('wxModal'), ta=document.getElementById('wxText');
+  document.getElementById('wxExportBtn').addEventListener('click', function(){
+    try{ ta.value=toWx(); modal.hidden=false; }
+    catch(e){ ta.value='导出失败：'+(e&&e.message?e.message:e); modal.hidden=false; }
+  });
+  document.getElementById('wxCloseBtn').addEventListener('click', function(){ modal.hidden=true; });
+  modal.addEventListener('click', function(e){ if(e.target===modal) modal.hidden=true; });
+  function robustCopy(t){
+    if(navigator.clipboard && window.isSecureContext){
+      return navigator.clipboard.writeText(t).then(function(){return true;}).catch(function(){return false;});
+    }
+    return Promise.resolve(false);
+  }
+  document.getElementById('wxCopyBtn').addEventListener('click', function(){
+    var b=this, o=b.textContent;
+    robustCopy(ta.value).then(function(ok){
+      if(ok){ b.textContent='已复制 ✓'; setTimeout(function(){ b.textContent=o; },1500); return; }
+      ta.removeAttribute('readonly'); ta.focus(); ta.select(); ta.setAttribute('readonly','');
+      var did=false; try{ did=document.execCommand('copy'); }catch(e){}
+      if(did){ b.textContent='已复制 ✓'; } else { b.textContent='请按 Ctrl/Cmd+C 复制'; }
+      setTimeout(function(){ b.textContent=o; },1800);
+    });
+  });
+  document.getElementById('wxDownloadBtn').addEventListener('click', function(){
+    var blob=new Blob([ta.value],{type:'text/plain;charset=utf-8'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    var name=(document.querySelector('header.hero h1')?document.querySelector('header.hero h1').textContent.trim():'旅游规划').replace(/[\\/:*?"<>|]/g,'_');
+    a.download=name+'_公众号纯文字版.txt'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(a.href);
+  });
+  /* 长图导出：整页转 PNG 下载（库由组装器从 assets/lib/html-to-image.umd.min.js 内联注入） */
+  var pngBtn = document.getElementById('pngExportBtn');
+  if (pngBtn) {
+    pngBtn.addEventListener('click', function(){
+      var o = pngBtn.textContent;
+      if (!window.htmlToImage) { pngBtn.textContent = '长图库未加载'; setTimeout(function(){ pngBtn.textContent = o; }, 2000); return; }
+      pngBtn.textContent = '正在生成长图…'; pngBtn.disabled = true;
+      window.htmlToImage.toPng(document.body, { backgroundColor: '#ffffff', pixelRatio: 2 })
+        .then(function(dataUrl){
+          var a = document.createElement('a'); a.href = dataUrl;
+          var name = (document.querySelector('header.hero h1') ? document.querySelector('header.hero h1').textContent.trim() : '旅游规划').replace(/[\\/:*?"<>|]/g, '_');
+          a.download = name + '_长图.png'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          pngBtn.textContent = o; pngBtn.disabled = false;
+        })
+        .catch(function(e){ pngBtn.textContent = '导出失败：' + (e && e.message ? e.message : e); pngBtn.disabled = false; setTimeout(function(){ pngBtn.textContent = o; }, 2500); });
+    });
+  }
+})();
+</script>
+</body>
+</html>
